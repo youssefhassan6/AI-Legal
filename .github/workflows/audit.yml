@@ -1,0 +1,124 @@
+name: Security audit
+
+# The repository had no CI at all, so a known-vulnerable dependency could sit in
+# composer.lock indefinitely with nothing to notice. Four advisories were
+# outstanding when this was added.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Advisories are published against code that has not changed, so a
+    # commit-triggered run alone would miss them. Mondays, 06:00 UTC.
+    - cron: '0 6 * * 1'
+
+jobs:
+  php:
+    name: composer audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, curl, zip, gd, bcmath, sqlite3
+          coverage: none
+
+      - name: Install dependencies
+        working-directory: laravel
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Audit
+        working-directory: laravel
+        run: composer audit
+
+  javascript:
+    name: npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: laravel/package-lock.json
+
+      - name: Install dependencies
+        working-directory: laravel
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit
+        working-directory: laravel
+        run: npm audit --audit-level=high
+
+  # Everything below is `./check.sh --ci`, and nothing more. The checks used to
+  # be written out as workflow steps, which meant "it passes locally" and "it
+  # passes in CI" were two separate claims and only one of them could be made
+  # before pushing. The steps here now do setup only; the script decides what
+  # passing means. --ci skips inspection of the real .env files, which a
+  # checkout does not have.
+  pipeline:
+    name: pipeline (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.3 is the floor composer.json declares and what docs/DEPLOYMENT.md
+        # provisions; 8.4 catches breakage on a newer runtime. The lock was once
+        # resolved on a newer machine and quietly stopped installing on 8.3, so
+        # both ends are worth testing.
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, xml, curl, zip, gd, bcmath, sqlite3
+          coverage: none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The assessment service is imported as the `app` package; tests/conftest.py
+      # aliases the repository root, so no symlink is needed here.
+      - name: Install agent dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest httpx
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: laravel/package-lock.json
+
+      - name: Install dashboard dependencies
+        working-directory: laravel
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          npm ci --no-audit --no-fund
+          cp .env.example .env
+          php artisan key:generate
+
+      # public/build is gitignored, and any test that renders a Blade view fails
+      # without the Vite manifest. SecurityHeadersTest also asserts the CSP nonce
+      # lands on the tags Vite emits, so withoutVite() would hide the thing being
+      # tested — the assets have to be real. check.sh builds these itself when
+      # they are absent; doing it as a step here only buys a readable log line.
+      - name: Build frontend assets
+        working-directory: laravel
+        run: npm run build
+
+      # env contract · secret scan · both test suites
+      - name: Run the pipeline
+        run: ./check.sh --ci

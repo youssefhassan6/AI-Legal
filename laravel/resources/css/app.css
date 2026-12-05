@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== خط ثمانية ===== */
+@font-face{font-family:'Thmanyah Serif Display';src:url('/fonts/thmanyahserifdisplay-Black.woff2') format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:'Thmanyah Serif Display';src:url('/fonts/thmanyahserifdisplay-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Thmanyah Sans';src:url('/fonts/thmanyahsans-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Thmanyah Sans';src:url('/fonts/thmanyahsans-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Thmanyah Sans';src:url('/fonts/thmanyahsans-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+
+/* ===== الهوية: Navy + Magenta + White =====
+   أسماء المتغيرات (mint/milky) وظيفية قديمة من الهوية الخضراء؛ قيمها الآن
+   ألوان العلامة: mint = الأرجواني (التمييز)، milky = الأبيض (الخلفية)،
+   ink = الأزرق البحري (النص). */
+:root{
+  --mint:#982568;--mint-dark:#7C1E54;--mint-deep:#6A1646;
+  --mint-tint:rgba(152,37,104,.10);--mint-line:rgba(152,37,104,.4);
+  --milky:#FFFFFF;--milky-2:#F4F5FA;
+  --ink:#1E2044;--ink-soft:#474B6E;--ink-faint:#8B8FAE;
+  --amber:#DFA32B;--coral:#E05F4E;
+  --line:rgba(30,32,68,.13);--line-soft:rgba(30,32,68,.07);
+}
+body{
+  font-family:'Thmanyah Sans',sans-serif;
+  background:var(--milky);
+  color:var(--ink);
+}
+::selection{background:var(--mint);color:#fff}
+
+/* ===== مكوّنات مشتركة (Mint/Milky) — تُستهلَك من لوحة التحكم وصفحة الملف الشخصي ===== */
+/* Namespaced under .wrap so these primitives never leak into other (Breeze) pages. */
+/* 1080px كان يخنق الجداول: صف المتدرب صار سبعة أعمدة وكتالوج المحاكاة ستة،
+   فتتكدّس الأعمدة ويُقصّ النص. الشاشات الإدارية تُقرأ على مكتب لا على هاتف. */
+.wrap{max-width:1280px;margin:0 auto;padding:22px 24px 60px;font-size:14px;line-height:1.75}
+/* صفحة عرضها محتوى واحد (محرر المحاكاة) لا تحتاج كل هذا العرض للقراءة. */
+.wrap.narrow{max-width:1080px}
+.wrap .top{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:22px}
+.wrap .logo-mark{height:44px;width:auto;max-width:140px;object-fit:contain}
+.wrap .top h1{font-family:'Thmanyah Serif Display',serif;font-weight:900;font-size:22px;line-height:1.3}
+.wrap .top p{font-size:12px;color:var(--ink-faint)}
+.wrap .top .spacer{flex:1}
+.wrap .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:20px;padding:4px 13px}
+.wrap .pill .dot{width:7px;height:7px;border-radius:50%}
+.wrap .pill.ok{background:var(--mint-tint);color:var(--mint-deep)}
+.wrap .pill.ok .dot{background:var(--mint)}
+.wrap .pill.warn{background:rgba(223,163,43,.12);color:#8a6414}
+.wrap .pill.warn .dot{background:var(--amber)}
+.wrap .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wrap .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wrap .card.full{grid-column:1/-1}
+.wrap .card-h{display:flex;align-items:center;gap:9px;padding:13px 18px;border-bottom:1px solid var(--line-soft)}
+.wrap .card-h .cd{width:10px;height:10px;border-radius:3px;background:var(--mint);flex:none}
+.wrap .card-h h2{font-size:14.5px;font-weight:700;flex:1}
+.wrap .card-h .hint{font-size:11px;color:var(--ink-faint)}
+/* ‎.hint‎ كان معرَّفاً داخل ترويسة البطاقة وحدها، فأي تلميح خارجها يخرج بلا تنسيق. */
+.wrap .hint{font-size:11px;color:var(--ink-faint);font-weight:400}
+.wrap .card-b{padding:16px 18px}
+.wrap label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:4px}
+.wrap input,.wrap select,.wrap textarea{width:100%;font-size:13.5px;color:var(--ink);background:var(--milky);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;outline:none;transition:border-color .15s;box-shadow:none}
+.wrap input:focus,.wrap select:focus,.wrap textarea:focus{border-color:var(--mint);--tw-ring-color:transparent}
+.wrap .frow{display:flex;gap:10px;margin-bottom:12px}
+.wrap .frow>div{flex:1}
+.wrap .field-hint{display:block;font-size:10.5px;color:var(--ink-faint);margin-top:4px;line-height:1.5}
+.wrap .fgroup{margin-bottom:14px}
+.wrap .fgroup.narrow{max-width:120px}
+/* بطاقة تحرير داخل بطاقة: محرر المهمة والقضية في /simulations، ومحرر صندوق
+   البريد في اللوحة. صعدت إلى هنا حين صار لها مستعمل ثانٍ — نسختان متطابقتان
+   من نفس الحدود تفترقان بأول تعديل. */
+.wrap .editor{margin-top:16px;padding:16px 18px;border:1px solid var(--mint-line);border-radius:14px;
+  background:var(--mint-tint)}
+.wrap .editor h3{margin:0 0 12px;font-size:14.5px;font-weight:700}
+.wrap .editor .fgroup input,.wrap .editor .fgroup select,.wrap .editor .fgroup textarea{background:#fff}
+.wrap label.inline{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.wrap label.inline input{width:auto}
+.wrap .btn{cursor:pointer;font-size:13px;font-weight:700;color:#fff;background:var(--mint);border:0;border-radius:11px;padding:9px 22px;transition:.15s}
+.wrap .btn:hover:not(:disabled){background:var(--mint-dark)}
+.wrap .btn:disabled{opacity:.5;cursor:wait}
+.wrap .btn.ghost{background:transparent;color:var(--mint-dark);border:1.5px solid var(--mint-line);padding:7px 18px}
+.wrap .btn.ghost:hover{background:var(--mint-tint)}
+.wrap .btn.danger{background:transparent;color:var(--coral);border:1.5px solid rgba(224,95,78,.4);padding:5px 13px;font-size:12px}
+.wrap .btn.danger:hover{background:rgba(224,95,78,.08)}
+.wrap .btn.danger.arm{background:var(--coral);color:#fff;border-color:var(--coral)}
+.wrap .btn.now{background:var(--mint);padding:4px 12px;font-size:11.5px;margin-top:4px}
+.wrap .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:1px 11px;color:#fff}
+.wrap .badge.excellent{background:var(--mint)}
+.wrap .badge.average{background:var(--amber)}
+.wrap .badge.poor{background:var(--coral)}
+.wrap .badge.done{background:var(--mint-deep)}
+.wrap .badge.wait{background:var(--ink-faint)}
+.wrap .muted{color:var(--ink-faint);font-size:12px}
+.wrap .empty{text-align:center;color:var(--ink-faint);font-size:12.5px;padding:18px 0}
+
+/* ===== الجداول =====
+   كانت محبوسة في نطاق Dashboard.vue، فأي صفحة أخرى تعرض جدولاً بلا أي تنسيق —
+   وهو ما حدث فعلاً لصفحة المحاكاة. الجدول عنصر مشترك لا خاص بشاشة. */
+.wrap .table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.wrap table{width:100%;border-collapse:collapse;font-size:13px}
+/* لا sticky هنا: ‎.card‎ عليها ‎overflow:hidden‎ (لقصّ الحواف الدائرية) فتصير هي
+   حاوية التمرير، ولا شيء يلتصق داخل حاوية لا تُمرَّر رأسياً. */
+.wrap thead th{background:#fff;font-size:11px;font-weight:700;
+  color:var(--ink-faint);text-align:start;padding:9px 12px;border-bottom:1px solid var(--line)}
+.wrap td{padding:11px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.wrap tbody tr:last-child td{border-bottom:0}
+.wrap tbody tr{transition:background .12s}
+.wrap tbody tr:hover{background:var(--milky)}
+/* أعمدة الأرقام والحالة لا تُلفّ: سطران في خلية رقم يكسران إيقاع الصفوف. */
+.wrap td .badge,.wrap td .btn,.wrap .nowrap{white-space:nowrap}
+.wrap .name-cell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.wrap .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  direction:ltr;text-align:end;color:var(--ink-soft)}
+.wrap tr.expandable{cursor:pointer}
+.wrap tr.expandable:hover,.wrap tr.expandable:focus-visible{background:var(--mint-tint);outline:none}
+.wrap tr.expandable[aria-expanded=true]{background:var(--mint-tint)}
+.wrap .chev{display:inline-block;font-size:10px;color:var(--ink-faint);transition:transform .15s}
+.wrap tr.expandable[aria-expanded=true] .chev{transform:rotate(90deg);color:var(--mint-dark)}
+.wrap .detail-row td{background:var(--milky-2);padding:14px 16px}
+/* أزرار متتابعة داخل خلية: فراغ بينها بدل التصاقها. */
+.wrap td .btn+.btn,.wrap td .btn+.confirm{margin-inline-start:6px}
+.wrap .confirm{display:inline-flex;gap:6px;margin-inline-start:6px}
+/* عمود الإجراءات في آخر الصف. منطقي لا فيزيائي: `left` في صفحة RTL يعمل صدفةً
+   ويكسر أول ما تُعرض واجهة LTR. */
+.wrap .cell-end{text-align:end}
+
+/* ===== التبويبات ===== */
+.wrap .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 18px;border-bottom:1.5px solid var(--line-soft)}
+.wrap .tab{cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:var(--ink-soft);
+  background:transparent;border:0;border-bottom:2.5px solid transparent;padding:9px 16px;
+  margin-bottom:-1.5px;border-radius:8px 8px 0 0;transition:.15s}
+.wrap .tab:hover{color:var(--ink);background:var(--mint-tint)}
+.wrap .tab.on{color:var(--mint-deep);border-bottom-color:var(--mint)}
+.wrap .tab-count{display:inline-block;min-width:17px;font-size:10.5px;font-weight:700;color:#fff;
+  background:var(--amber);border-radius:20px;padding:0 6px;margin-inline-start:6px;line-height:17px;text-align:center}
+
+/* ===== حالات إضافية للشارات ===== */
+.wrap .badge.draft,.wrap .badge.pending{background:var(--amber)}
+.wrap .badge.published,.wrap .badge.approved{background:var(--mint)}
+.wrap .badge.rejected{background:var(--ink-faint)}
+.wrap .badge.soft{background:var(--mint-tint);color:var(--mint-deep)}
+
+/* زر يشبه الرابط: اسم في جدول يفتح تفصيلاً. */
+.wrap .linky{font:inherit;font-size:inherit;font-weight:700;color:var(--mint-deep);background:none;
+  border:0;padding:0;cursor:pointer;text-align:start}
+.wrap .linky:hover{text-decoration:underline}
+
+/* شريط تقدّم مصغّر داخل صف. */
+.wrap .mini-track{width:110px;height:6px;border-radius:4px;background:rgba(30,32,68,.08);
+  overflow:hidden;display:inline-block;vertical-align:middle}
+.wrap .mini-fill{height:100%;background:var(--mint);border-radius:4px;display:block;transition:width .3s}
+/* Keyboard accessibility: visible focus ring on interactive primitives (0-specificity via :where) */
+.wrap :where(a,.btn,.day-btn,.toggle,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:8px}
+/* Responsive tier: tablet & below (≤1024px) — collapse the two-column grid to one. */
+@media(max-width:1024px){
+  .wrap .grid{grid-template-columns:1fr}
+  .wrap .frow{flex-direction:column;gap:8px}
+}
+/* الأعمدة الثانوية تختفي على الهاتف بدل أن يُقصّ الجدول كله؛ و.table-wrap يمرّر
+   ما تبقّى أفقياً داخل البطاقة، فلا تنزلق الصفحة نفسها أبداً. */
+@media(max-width:720px){
+  .wrap{padding:16px 14px 48px}
+  .wrap .hide-sm{display:none}
+  .wrap .name-cell{max-width:130px}
+  .wrap thead th,.wrap td{padding:9px 8px}
+  .wrap table{font-size:12px}
+  .wrap .mini-track{width:64px}
+  .wrap .card-b{padding:12px 14px}
+}
+/* Toast lives outside .wrap (page-level), kept global */
+#toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translate(50%,14px);z-index:60;max-width:min(440px,88vw);padding:12px 20px;border-radius:14px;background:var(--ink);color:var(--milky);font-size:13px;opacity:0;transition:.3s;pointer-events:none;text-align:center}
+#toast.show{opacity:1;transform:translate(50%,0)}
+#toast.error{background:var(--coral)}

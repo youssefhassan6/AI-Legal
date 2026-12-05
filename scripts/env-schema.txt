@@ -1,0 +1,140 @@
+# The environment contract for both halves of the system.
+#
+# Every setting the code reads is declared here once, and `scripts/check_env.py`
+# holds the two .env files to it. This exists because the drift is silent
+# otherwise: IMAP_HOST and friends were read by InboxPoller for months while
+# laravel/.env.example never mentioned them, so a fresh deployment polled
+# nothing and looked healthy doing it — `InboxPoller::configured()` simply
+# returns false when the host is missing.
+#
+# Columns:  scope  KEY  requirement  kind
+#
+#   scope        agent   -> .env          + .env.example          (FastAPI)
+#                laravel -> laravel/.env  + laravel/.env.example  (dashboard)
+#
+#   requirement  required -> documented in .env.example AND non-empty at runtime
+#                optional -> documented in .env.example; may be left empty
+#
+#   kind         secret -> never printed by any tool here, and additionally
+#                          rejected when it still holds a placeholder or the
+#                          value shipped in .env.example
+#                plain  -> a setting, not a credential
+#
+# Stock Laravel keys (AWS_*, REDIS_*, MEMCACHED_*, PAPERTRAIL_*, …) are
+# deliberately absent: the framework defaults them and this project never sets
+# them. Declaring them would turn this file into a copy of config/*.php.
+
+# --- Assessment agent (FastAPI) ---------------------------------------------
+agent    GEMINI_API_KEY          required   secret
+agent    GEMINI_MODEL            optional   plain
+# Empty is a legitimate, documented state: the agent then serves every caller
+# and warns at startup, which is what keeps a two-process rollout from taking
+# assessment offline mid-deploy. See invariant 5 and docs/SECURITY-RUNBOOK.md.
+agent    AGENT_API_KEY           optional   secret
+agent    SIMULATE_RATE_LIMIT     optional   plain
+agent    SIMULATE_RATE_WINDOW    optional   plain
+
+# --- Dashboard (Laravel) ----------------------------------------------------
+laravel  APP_KEY                 required   secret
+laravel  APP_ENV                 required   plain
+laravel  APP_DEBUG               required   plain
+# Not cosmetic: the Secure cookie flag is derived from this URL's scheme.
+# Deriving it from APP_ENV instead once returned 419 on every login. Invariant 7.
+laravel  APP_URL                 required   plain
+laravel  DB_CONNECTION           required   plain
+laravel  SESSION_DRIVER          required   plain
+laravel  SESSION_ENCRYPT         optional   plain
+laravel  CSP_ENABLED             optional   plain
+
+# Seeder input, and optional on purpose despite being required by `db:seed`:
+# demo.sh exports a freshly generated password into the seeder's environment
+# rather than writing one to the file, so a blank pair here is a legitimate
+# local state. What is never legitimate is a *default* — the seeder refuses to
+# invent one (invariant 9), so a blank pair on a server is a failed seed rather
+# than a known account.
+laravel  ADMIN_NAME              optional   plain
+laravel  ADMIN_EMAIL             optional   plain
+laravel  ADMIN_PASSWORD          optional   secret
+
+# Must match the agent's own AGENT_API_KEY exactly; both empty is also a match.
+laravel  AGENT_URL               required   plain
+laravel  AGENT_API_KEY           optional   secret
+
+# Outbound. MAIL_MAILER=smtp is what flips `services.mailer_configured`, which
+# is what makes SimulationEngine actually send instead of queueing forever.
+laravel  MAIL_MAILER             required   plain
+laravel  MAIL_HOST               optional   plain
+laravel  MAIL_PORT               optional   plain
+laravel  MAIL_USERNAME           optional   plain
+laravel  MAIL_PASSWORD           optional   secret
+laravel  MAIL_FROM_ADDRESS       required   plain
+laravel  MAIL_FROM_NAME          optional   plain
+
+# Inbound. All four together, or polling is off — InboxPoller::configured()
+# checks host and username only, so a half-filled block fails at connect time.
+laravel  IMAP_HOST               optional   plain
+laravel  IMAP_PORT               optional   plain
+laravel  IMAP_USER               optional   plain
+laravel  IMAP_PASSWORD           optional   secret
+
+# Per-character mailboxes. Each character sends from its own address and has its
+# replies polled from that same box, so a mismatch between the SMTP account and
+# the IMAP account is the failure to guard against: mail goes out as one
+# character and the answer is waited for in another mailbox, forever.
+#
+# Optional as a block: with none of them set, config/mailboxes.php yields no
+# pollable account and InboxPoller falls back to the single IMAP_* box above —
+# which is exactly how this deployment ran before the split, and must keep
+# working.
+#
+# ADDRESS and PASSWORD are all a box on the shared server needs; the _SMTP_HOST
+# / _SMTP_PORT / _IMAP_HOST / _IMAP_PORT overrides exist only for a mailbox that
+# lives on a different server. One credential pair per box on purpose: splitting
+# SMTP from IMAP credentials for the same mailbox is rare enough that the extra
+# keys would cost more in drift than they buy.
+
+laravel  MAILBOX_KHALID_ADDRESS       optional   plain
+laravel  MAILBOX_KHALID_PASSWORD      optional   secret
+laravel  MAILBOX_KHALID_USER          optional   plain
+laravel  MAILBOX_KHALID_SMTP_HOST     optional   plain
+laravel  MAILBOX_KHALID_SMTP_PORT     optional   plain
+laravel  MAILBOX_KHALID_IMAP_HOST     optional   plain
+laravel  MAILBOX_KHALID_IMAP_PORT     optional   plain
+
+laravel  MAILBOX_ABDULLAH_ADDRESS     optional   plain
+laravel  MAILBOX_ABDULLAH_PASSWORD    optional   secret
+laravel  MAILBOX_ABDULLAH_USER        optional   plain
+laravel  MAILBOX_ABDULLAH_SMTP_HOST   optional   plain
+laravel  MAILBOX_ABDULLAH_SMTP_PORT   optional   plain
+laravel  MAILBOX_ABDULLAH_IMAP_HOST   optional   plain
+laravel  MAILBOX_ABDULLAH_IMAP_PORT   optional   plain
+
+laravel  MAILBOX_FAHAD_ADDRESS        optional   plain
+laravel  MAILBOX_FAHAD_PASSWORD       optional   secret
+laravel  MAILBOX_FAHAD_USER           optional   plain
+laravel  MAILBOX_FAHAD_SMTP_HOST      optional   plain
+laravel  MAILBOX_FAHAD_SMTP_PORT      optional   plain
+laravel  MAILBOX_FAHAD_IMAP_HOST      optional   plain
+laravel  MAILBOX_FAHAD_IMAP_PORT      optional   plain
+
+
+# Shared by every mailbox: they sit on one server and present one certificate.
+laravel  IMAP_VALIDATE_CERT      optional   plain
+
+# MAIL_SCHEME picks STARTTLS ("smtp", port 587) vs implicit TLS ("smtps", 465).
+laravel  MAIL_SCHEME             optional   plain
+
+# Mail transport. smtp (default) or ews — the latter drives send+receive over
+# 443/Exchange Web Services when SMTP/IMAP are firewalled, reusing the MAILBOX_*
+# credentials. EWS_ENDPOINT defaults to https://<MAIL_HOST>/EWS/Exchange.asmx.
+laravel  MAIL_TRANSPORT          optional   plain
+laravel  EWS_ENDPOINT            optional   plain
+laravel  EWS_VALIDATE_CERT       optional   plain
+
+# The panel's routes are not registered at all unless DEV_PANEL_ENABLED is true,
+# so /dev/* stays a genuine 404 rather than a 403 that confirms it exists.
+laravel  DEV_PANEL_ENABLED       optional   plain
+laravel  DEV_PANEL_ALLOWLIST     optional   plain
+laravel  DEV_PANEL_IDLE_MINUTES  optional   plain
+laravel  DEV_EMAIL               optional   plain
+laravel  DEV_PASSWORD_HASH       optional   secret

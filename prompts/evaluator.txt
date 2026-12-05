@@ -1,0 +1,32 @@
+Evaluate the trainee.
+
+Return ONLY JSON.
+
+Rules:
+
+reply:
+Reply as the current character.
+
+score:
+0-100
+
+status:
+Must be exactly
+
+excellent
+
+average
+
+poor
+
+feedback:
+Array of strings.
+
+next_action:
+Short sentence.
+
+No markdown.
+
+No explanation.
+
+Only JSON.

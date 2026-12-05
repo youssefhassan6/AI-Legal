@@ -1,0 +1,34 @@
+# private local docs (contains credentials — never commit)
+SERVER-NOTES.md
+
+# spec-kit / Claude tooling — local only, keep out of origin
+.claude/
+.specify/
+CLAUDE.md
+specs/
+*.prompt.md
+
+# Python
+.env
+venv/
+__pycache__/
+*.pyc
+data/simulation.db
+data/mission_email_overrides.json
+# محاكاة يكتبها المشرف من اللوحة: بيانات تشغيل لا مصدر. تبقى خارج git كي لا
+# يمسحها `git reset --hard origin/main` في deploy.sh، ولأن نسخها الاحتياطي
+# يتبع data/simulation.db لا المستودع.
+data/simulations/
+
+# Laravel
+laravel/.env
+laravel/vendor/
+laravel/node_modules/
+laravel/public/build/
+laravel/storage/*.key
+laravel/storage/logs/*
+laravel/storage/framework/cache/data/*
+laravel/storage/framework/sessions/*
+laravel/storage/framework/views/*
+laravel/database/*.sqlite
+AI-Legal-Simulation.git/

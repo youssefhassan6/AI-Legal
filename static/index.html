@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بريد التدريب القانوني — الزمخشري ومشاركوه</title>
+<style>
+@font-face{font-family:'Thmanyah Serif Display';src:url('/static/fonts/thmanyahserifdisplay-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Thmanyah Serif Display';src:url('/static/fonts/thmanyahserifdisplay-Black.woff2') format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:'Thmanyah Sans';src:url('/static/fonts/thmanyahsans-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Thmanyah Sans';src:url('/static/fonts/thmanyahsans-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Thmanyah Sans';src:url('/static/fonts/thmanyahsans-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+
+:root{
+  --mint:#59C749;
+  --mint-dark:#3EA330;
+  --mint-deep:#20591A;
+  --mint-tint:rgba(89,199,73,.10);
+  --mint-line:rgba(89,199,73,.4);
+  --milky:#FFFDF1;
+  --milky-2:#F7F4E3;
+  --white:#fff;
+  --ink:#1D2419;
+  --ink-soft:#5A6150;
+  --ink-faint:#9BA18E;
+  --amber:#DFA32B;
+  --coral:#E05F4E;
+  --line:rgba(29,36,25,.13);
+  --line-soft:rgba(29,36,25,.07);
+  --sans:'Thmanyah Sans',sans-serif;
+  --display:'Thmanyah Serif Display',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  background:var(--milky);
+  color:var(--ink);
+  font-size:15px;line-height:1.8;
+  overflow:hidden;
+}
+::selection{background:var(--mint);color:#fff}
+button{font-family:var(--sans)}
+
+#layout{display:flex;height:100%}
+
+/* ═══════════ Sidebar ═══════════ */
+aside{
+  width:288px;flex:none;display:flex;flex-direction:column;
+  background:var(--milky-2);
+  border-inline-end:1px solid var(--line);
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+  z-index:40;
+}
+.sb-top{display:flex;align-items:center;gap:11px;padding:16px 16px 10px}
+.logo-mark{
+  height:38px;width:auto;max-width:120px;flex:none;object-fit:contain;
+}
+.sb-brand{min-width:0}
+.sb-brand h1{font-size:14px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-brand p{font-size:11px;color:var(--ink-faint)}
+.new-session{
+  margin:8px 16px 4px;padding:9px 14px;cursor:pointer;
+  display:flex;align-items:center;gap:9px;
+  font-size:13px;font-weight:700;color:var(--ink);
+  background:var(--white);border:1px solid var(--line);border-radius:12px;
+  transition:.15s;
+}
+.new-session:hover{border-color:var(--mint);color:var(--mint-dark)}
+.new-session .plus{color:var(--mint-dark);font-size:16px;font-weight:700}
+.sb-progress{padding:10px 18px 6px}
+.sb-progress .label{display:flex;justify-content:space-between;font-size:11px;font-weight:500;color:var(--ink-soft);margin-bottom:5px}
+.progress-track{height:6px;border-radius:4px;background:rgba(29,36,25,.08);overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--mint);border-radius:4px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+
+#mission-list{flex:1;overflow-y:auto;padding:6px 10px 24px}
+.day-head{
+  font-size:11px;font-weight:700;color:var(--ink-faint);
+  letter-spacing:.4px;padding:16px 10px 5px;
+}
+.mission-item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  text-align:right;cursor:pointer;
+  padding:9px 10px;margin-bottom:2px;
+  border:0;border-radius:10px;background:transparent;color:var(--ink);
+  transition:background .13s;
+}
+.mission-item:hover:not(:disabled){background:rgba(29,36,25,.05)}
+.mission-item.active{background:var(--mint-tint)}
+.mission-item.active .m-title{color:var(--mint-deep)}
+.mission-item:disabled{cursor:not-allowed;opacity:.38}
+.seal{
+  width:26px;height:26px;flex:none;border-radius:8px;
+  display:grid;place-items:center;
+  font-size:12.5px;font-weight:700;
+  border:1.5px solid var(--line);color:var(--ink-soft);background:var(--white);
+}
+.mission-item.passed .seal{border-color:var(--mint);background:var(--mint);color:#fff}
+.mission-item.active:not(.passed) .seal{border-color:var(--mint);color:var(--mint-dark)}
+.m-meta{flex:1;min-width:0}
+.m-title{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.m-sub{display:block;font-size:10.5px;color:var(--ink-faint);line-height:1.4}
+.m-state{font-size:12px;flex:none;font-weight:700}
+.m-state .lock{opacity:.5;font-size:11px}
+.m-state .st-excellent{color:var(--mint-dark)}
+.m-state .st-average{color:var(--amber)}
+.m-state .st-poor{color:var(--coral)}
+
+#backdrop{
+  display:none;position:fixed;inset:0;z-index:35;
+  background:rgba(29,36,25,.4);backdrop-filter:blur(2px);
+}
+
+/* ═══════════ Main ═══════════ */
+main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+
+#topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 20px;
+  border-bottom:1px solid var(--line-soft);
+  background:var(--milky);
+}
+#menu-btn{
+  display:none;width:36px;height:36px;flex:none;cursor:pointer;
+  border:1px solid var(--line);border-radius:10px;background:var(--white);
+  font-size:17px;color:var(--ink);
+}
+#topbar .t-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .t-day{
+  font-size:10.5px;font-weight:700;color:var(--mint-deep);
+  background:var(--mint-tint);border-radius:20px;padding:2px 11px;flex:none;
+}
+
+#thread{flex:1;overflow-y:auto;scroll-behavior:smooth}
+.thread-inner{max-width:768px;margin:0 auto;padding:28px 20px 20px}
+
+/* ── welcome ── */
+.empty-state{
+  min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:10px;padding:40px 24px;
+}
+.empty-state .big-mark{
+  height:64px;width:auto;max-width:220px;object-fit:contain;
+  margin-bottom:8px;
+}
+.empty-state h2{font-family:var(--display);font-weight:900;font-size:26px}
+.empty-state p{max-width:440px;font-size:14px;color:var(--ink-soft)}
+.start-btn{
+  margin-top:14px;cursor:pointer;
+  font-size:14px;font-weight:700;color:#fff;
+  background:var(--mint);border:0;border-radius:13px;padding:11px 30px;
+  transition:.18s;
+}
+.start-btn:hover{background:var(--mint-dark)}
+
+/* ── messages ── */
+.msg{display:flex;gap:13px;padding:14px 0;animation:rise .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.avatar{
+  width:34px;height:34px;flex:none;border-radius:50%;
+  display:grid;place-items:center;color:#fff;
+  font-size:15px;font-weight:700;margin-top:2px;
+}
+.avatar.khaled{background:var(--mint-deep)}
+.avatar.abdullah{background:#C4702F}
+.avatar.fahad{background:#3E5A70}
+.avatar.me{background:var(--mint)}
+.msg-c{flex:1;min-width:0}
+.msg-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg-name .role{font-size:11px;font-weight:400;color:var(--ink-faint)}
+.msg-subject{font-size:14.5px;font-weight:700;color:var(--mint-deep);margin-top:3px}
+.msg-body{white-space:pre-wrap;font-size:14.5px;color:var(--ink);margin-top:2px}
+
+/* رسالة المتدرب: فقاعة */
+.msg.me .msg-c{display:flex;flex-direction:column;align-items:flex-start}
+.msg.me .bubble{
+  background:var(--mint-tint);
+  border:1px solid rgba(89,199,73,.22);
+  border-radius:16px;border-start-end-radius:4px;
+  padding:10px 16px;max-width:100%;
+}
+.msg.me .msg-subject{color:var(--mint-deep)}
+
+.attach-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.attach-chip{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  font-size:12px;font-weight:500;color:var(--mint-deep);
+  background:var(--white);border:1px solid var(--line);
+  border-radius:10px;padding:6px 12px;transition:.15s;
+}
+.attach-chip:hover{border-color:var(--mint);background:var(--mint-tint)}
+
+/* typing */
+.typing{display:flex;gap:13px;padding:14px 0;animation:rise .3s both}
+.typing .dots{display:flex;gap:5px;align-items:center;padding:12px 4px}
+.typing .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:blink 1.2s infinite}
+.typing .dot:nth-child(2){animation-delay:.2s}
+.typing .dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* ── eval ── */
+.eval-card{
+  margin:6px 0 14px 0;margin-inline-start:47px;
+  border:1px solid var(--line);border-radius:16px;background:var(--white);
+  overflow:hidden;animation:rise .45s .05s both;
+}
+.eval-top{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 18px 12px;
+}
+.score-ring{position:relative;width:74px;height:74px;flex:none}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .bg{fill:none;stroke:rgba(29,36,25,.08);stroke-width:7}
+.score-ring .val{
+  fill:none;stroke-width:7;stroke-linecap:round;
+  stroke-dasharray:188.5;stroke-dashoffset:188.5;
+  transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1);
+}
+.score-num{position:absolute;inset:0;display:grid;place-items:center}
+.score-num b{font-family:var(--display);font-weight:900;font-size:22px}
+.eval-summary{flex:1;min-width:150px}
+.status-badge{
+  display:inline-block;font-size:12px;font-weight:700;
+  border-radius:20px;padding:2px 14px;color:#fff;margin-bottom:3px;
+}
+.status-badge.excellent{background:var(--mint)}
+.status-badge.average{background:var(--amber)}
+.status-badge.poor{background:var(--coral)}
+.eval-summary .of{font-size:11.5px;color:var(--ink-faint)}
+.comp-list{display:flex;flex-direction:column;gap:8px;padding:2px 18px 14px}
+.comp-row{display:grid;grid-template-columns:minmax(140px,190px) 1fr 34px;align-items:center;gap:11px;font-size:12px}
+.comp-row .w{color:var(--ink-faint);font-size:10px}
+.comp-track{height:6px;border-radius:4px;background:rgba(29,36,25,.08);overflow:hidden}
+.comp-fill{height:100%;width:0;border-radius:4px;background:var(--mint);transition:width .9s .15s cubic-bezier(.22,1,.36,1)}
+.comp-val{font-weight:700;text-align:left;font-variant-numeric:tabular-nums;font-size:12px}
+.eval-feedback{padding:0 18px 12px;border-top:1px solid var(--line-soft);margin-top:2px}
+.eval-feedback h4{font-size:12.5px;font-weight:700;padding:10px 0 4px;color:var(--ink-soft)}
+.eval-feedback li{font-size:12.5px;color:var(--ink-soft);margin-inline-start:18px;margin-bottom:3px}
+.next-action{
+  display:flex;align-items:center;gap:8px;
+  padding:11px 18px;background:var(--mint-tint);
+  font-size:13px;font-weight:700;color:var(--mint-deep);
+}
+
+/* ═══════════ Composer ═══════════ */
+#composer-wrap{
+  padding:8px 20px 14px;
+  background:linear-gradient(to top,var(--milky) 65%,transparent);
+}
+.composer-inner{max-width:768px;margin:0 auto}
+#composer-box{
+  background:var(--white);
+  border:1.5px solid var(--line);border-radius:22px;
+  box-shadow:0 6px 24px -10px rgba(29,36,25,.14);
+  transition:border-color .2s;
+  overflow:hidden;
+}
+#composer-box:focus-within{border-color:var(--mint)}
+#subject{
+  display:block;width:100%;
+  font-family:var(--sans);font-size:12.5px;font-weight:700;
+  color:var(--mint-deep);background:transparent;
+  border:0;outline:none;
+  padding:11px 18px 7px;
+  border-bottom:1px solid var(--line-soft);
+}
+#subject::placeholder{color:var(--ink-faint);font-weight:400}
+.input-row{display:flex;align-items:flex-end;gap:8px;padding:6px 8px 8px 10px}
+#body{
+  flex:1;border:0;outline:none;resize:none;
+  font-family:var(--sans);font-size:14.5px;line-height:1.75;
+  background:transparent;color:var(--ink);
+  padding:6px 10px;max-height:220px;min-height:44px;
+}
+#send{
+  width:40px;height:40px;flex:none;cursor:pointer;
+  border:0;border-radius:50%;
+  background:var(--mint);color:#fff;font-size:16px;
+  display:grid;place-items:center;
+  transition:.18s;
+}
+#send:hover:not(:disabled){background:var(--mint-dark)}
+#send:disabled{opacity:.4;cursor:wait}
+#send svg{display:block}
+.composer-hint{text-align:center;font-size:10.5px;color:var(--ink-faint);padding-top:7px}
+
+/* ═══════════ Doc modal ═══════════ */
+#doc-overlay{
+  position:fixed;inset:0;z-index:50;display:none;
+  background:rgba(29,36,25,.45);backdrop-filter:blur(3px);
+  align-items:center;justify-content:center;padding:24px;
+}
+#doc-overlay.open{display:flex}
+.doc-modal{
+  width:min(640px,100%);max-height:82vh;display:flex;flex-direction:column;
+  background:var(--white);border-radius:20px;overflow:hidden;
+  animation:rise .3s both;
+}
+.doc-head{
+  display:flex;align-items:center;gap:11px;
+  padding:15px 20px;border-bottom:1px solid var(--line-soft);
+}
+.doc-head .doc-dot{width:11px;height:11px;border-radius:4px;background:var(--mint);flex:none}
+.doc-head h3{font-family:var(--display);font-weight:900;font-size:17px;flex:1}
+.doc-head button{
+  cursor:pointer;background:transparent;border:1px solid var(--line);
+  color:var(--ink-soft);border-radius:9px;font-size:12.5px;font-weight:700;
+  padding:5px 13px;transition:.15s;
+}
+.doc-head button:hover{border-color:var(--mint);color:var(--mint-dark)}
+.doc-body{overflow-y:auto;padding:20px 24px;white-space:pre-wrap;font-size:14px;line-height:2.05}
+
+/* ═══════════ Toast ═══════════ */
+#toast{
+  position:fixed;bottom:24px;inset-inline-start:50%;transform:translate(50%,14px);z-index:60;
+  max-width:min(420px,86vw);padding:12px 20px;border-radius:14px;
+  background:var(--ink);color:var(--milky);font-size:13px;font-weight:500;
+  box-shadow:0 14px 34px -10px rgba(29,36,25,.45);
+  opacity:0;transition:.3s;pointer-events:none;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(50%,0)}
+#toast.error{background:var(--coral)}
+
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:rgba(29,36,25,.14);border-radius:5px}
+
+/* ═══════════ Responsive ═══════════ */
+@media(max-width:900px){
+  aside{
+    position:fixed;top:0;bottom:0;inset-inline-start:0;
+    transform:translateX(100%);
+    box-shadow:0 0 60px rgba(29,36,25,.25);
+  }
+  aside.open{transform:none}
+  #backdrop.show{display:block}
+  #menu-btn{display:block}
+  .thread-inner{padding:20px 14px 12px}
+  #composer-wrap{padding:6px 12px 10px}
+  .comp-row{grid-template-columns:1fr 34px}
+  .comp-row .comp-track{grid-column:1/-1;order:3}
+  .eval-card{margin-inline-start:0}
+  .msg{gap:10px}
+}
+</style>
+</head>
+<body>
+<div id="layout">
+  <aside id="sidebar">
+    <div class="sb-top">
+      <img class="logo-mark" src="/static/images/logo-zco.jpeg" alt="الزمخشري ومشاركوه">
+      <div class="sb-brand">
+        <h1>الزمخشري ومشاركوه</h1>
+        <p>بريد التدريب القانوني</p>
+      </div>
+    </div>
+    <button class="new-session" id="reset"><span class="plus">+</span> جلسة تدريب جديدة</button>
+    <div class="sb-progress">
+      <div class="label"><span>تقدم المحاكاة</span><span id="progress-label">٠ / ٨</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <nav id="mission-list"></nav>
+  </aside>
+  <div id="backdrop"></div>
+
+  <main>
+    <div id="topbar">
+      <button id="menu-btn">☰</button>
+      <span class="t-title" id="t-title">بريد التدريب القانوني</span>
+      <span class="t-day" id="t-day" hidden></span>
+    </div>
+
+    <div id="thread">
+      <div class="empty-state" id="welcome">
+        <img class="big-mark" src="/static/images/logo-zco.jpeg" alt="الزمخشري ومشاركوه">
+        <h2>أهلاً بك أيها المتدرب</h2>
+        <p>محاكاة تدريبية ليومين في مكتب محاماة: ثماني مهمات تصلك بالبريد من الشريك الأول والعميل والمدير المالي، ويُقيَّم كل رد على أربع كفاءات موزونة.</p>
+        <button class="start-btn" id="start-btn">ابدأ المهمة الأولى</button>
+      </div>
+      <div class="thread-inner" id="thread-inner" hidden></div>
+    </div>
+
+    <div id="composer-wrap" hidden>
+      <div class="composer-inner">
+        <div id="composer-box">
+          <input id="subject" type="text" placeholder="الموضوع">
+          <div class="input-row">
+            <textarea id="body" rows="1" placeholder="اكتب ردك بصيغة بريد إلكتروني..."></textarea>
+            <button id="send" title="إرسال (Ctrl+Enter)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="composer-hint">يُقيَّم ردك على أربع كفاءات موزونة — Ctrl+Enter للإرسال</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="doc-overlay">
+  <div class="doc-modal">
+    <div class="doc-head">
+      <span class="doc-dot"></span>
+      <h3 id="doc-title"></h3>
+      <button onclick="closeDoc()">إغلاق</button>
+    </div>
+    <div class="doc-body" id="doc-content"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = "";
+const CHAR_META = {
+  khaled:   {name:"خالد العتيبي",   role:"الشريك الأول — الزمخشري ومشاركوه", init:"خ"},
+  abdullah: {name:"عبدالله السبيعي", role:"الرئيس التنفيذي — شركة الأفق للتجارة", init:"ع"},
+  fahad:    {name:"فهد المطيري",    role:"المدير المالي — شركة الأفق للتجارة", init:"ف"},
+};
+const COMP_LABELS = {
+  legal_analysis:"التحليل القانوني",
+  communication:"التواصل المهني",
+  client_management:"إدارة العميل",
+  professionalism:"الالتزام بالمنهجية",
+};
+const STATUS_AR = {excellent:"ممتاز", average:"متوسط", poor:"ضعيف"};
+const STATUS_COLOR = {excellent:"#59C749", average:"#DFA32B", poor:"#E05F4E"};
+const RING_C = 188.5;
+const AR_DIGITS = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+/* Session identifier: 128 bits from the platform CSPRNG.
+   Math.random() gave roughly 41 bits and is not cryptographically secure, so
+   nearby identifiers were predictable from an observed one.
+   sessionStorage rather than localStorage so a transcript dies with the tab
+   instead of outliving it on a shared machine. */
+let sessionId = sessionStorage.getItem("als_session");
+if(!sessionId){
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  sessionId = "web-" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+  sessionStorage.setItem("als_session", sessionId);
+}
+
+let missions = [];
+let missionDetail = {};
+let documents = {};
+let passed = new Set();
+let bestStatus = {};
+let currentId = null;
+let sending = false;
+
+const threadsKey = () => "als_threads_" + sessionId;
+const loadThreads = () => JSON.parse(sessionStorage.getItem(threadsKey()) || "{}");
+const saveThread = (mid, items) => {
+  const all = loadThreads(); all[mid] = items;
+  sessionStorage.setItem(threadsKey(), JSON.stringify(all));
+};
+
+/* ---------- init ---------- */
+async function init(){
+  try{
+    const [mRes, dRes, hRes] = await Promise.all([
+      fetch(API+"/missions"),
+      fetch(API+"/documents"),
+      fetch(API+`/sessions/${sessionId}/history`),
+    ]);
+    const mData = await mRes.json();
+    missions = [...mData.day_1, ...mData.day_2];
+    (await dRes.json()).forEach(d => documents[d.id] = d);
+    const hData = await hRes.json();
+    hData.passed_missions.forEach(id => passed.add(id));
+    hData.history.forEach(h => {
+      const rank = {poor:0, average:1, excellent:2};
+      if(!(h.mission_id in bestStatus) || rank[h.status] > rank[bestStatus[h.mission_id]])
+        bestStatus[h.mission_id] = h.status;
+    });
+  }catch(e){
+    toast("تعذر الاتصال بالخادم. تأكد من تشغيل الـ API.", true);
+    return;
+  }
+  renderSidebar();
+  renderProgress();
+}
+
+/* ---------- sidebar ---------- */
+function isUnlocked(id){ return id === 1 || passed.has(id - 1); }
+
+function renderSidebar(){
+  const nav = document.getElementById("mission-list");
+  nav.innerHTML = "";
+  [[1,"اليوم الأول — استلام الملف"],[2,"اليوم الثاني — التحليل والتوصية"]].forEach(([day, title]) => {
+    const head = document.createElement("div");
+    head.className = "day-head";
+    head.textContent = title;
+    nav.appendChild(head);
+    missions.filter(m => m.day === day).forEach(m => {
+      const unlocked = isUnlocked(m.id);
+      const btn = document.createElement("button");
+      btn.className = "mission-item"
+        + (m.id === currentId ? " active" : "")
+        + (passed.has(m.id) ? " passed" : "");
+      btn.disabled = !unlocked;
+      const st = bestStatus[m.id];
+      const stateIcon = !unlocked ? '<span class="lock">🔒</span>'
+        : passed.has(m.id) ? `<span class="st-${st}">${st === "excellent" ? "★" : "✓"}</span>`
+        : st === "poor" ? '<span class="st-poor">↺</span>' : "";
+      btn.innerHTML = `
+        <span class="seal">${AR_DIGITS(m.id)}</span>
+        <span class="m-meta">
+          <span class="m-title">${m.title}</span>
+          <span class="m-sub">${CHAR_META[m.character].name}</span>
+        </span>
+        <span class="m-state">${stateIcon}</span>`;
+      btn.onclick = () => { openMission(m.id); closeSidebar(); };
+      nav.appendChild(btn);
+    });
+  });
+}
+
+function renderProgress(){
+  const n = passed.size;
+  document.getElementById("progress-label").textContent = `${AR_DIGITS(n)} / ٨`;
+  document.getElementById("progress-fill").style.width = (n / 8 * 100) + "%";
+}
+
+/* ---------- open mission ---------- */
+async function openMission(id){
+  currentId = id;
+  renderSidebar();
+
+  if(!missionDetail[id]){
+    const r = await fetch(API + "/missions/" + id);
+    if(!r.ok){ toast("تعذر تحميل المهمة.", true); return; }
+    missionDetail[id] = await r.json();
+  }
+  const detail = missionDetail[id];
+
+  document.getElementById("welcome").style.display = "none";
+  const inner = document.getElementById("thread-inner");
+  inner.hidden = false;
+  inner.innerHTML = "";
+
+  document.getElementById("t-title").textContent = `المهمة ${AR_DIGITS(id)}: ${detail.title}`;
+  const tday = document.getElementById("t-day");
+  tday.hidden = false;
+  tday.textContent = detail.day === 1 ? "اليوم الأول" : "اليوم الثاني";
+
+  const character = missions.find(m => m.id === id).character;
+  inner.appendChild(charMsg({
+    character,
+    subject: detail.email.subject,
+    body: detail.email.body,
+    attachments: detail.email.attachments,
+  }));
+
+  (loadThreads()[id] || []).forEach(item => {
+    if(item.type === "trainee") inner.appendChild(userMsg(item));
+    if(item.type === "reply")   inner.appendChild(charMsg(item));
+    if(item.type === "eval")    inner.appendChild(evalCard(item.result));
+  });
+
+  document.getElementById("composer-wrap").hidden = false;
+  document.getElementById("subject").value = "رد: " + detail.email.subject;
+  const bodyEl = document.getElementById("body");
+  bodyEl.value = "";
+  autosize(bodyEl);
+  animateBars();
+  document.getElementById("thread").scrollTop = 0;
+}
+
+/* ---------- message blocks ---------- */
+function charMsg(m){
+  const c = CHAR_META[m.character];
+  const el = document.createElement("div");
+  el.className = "msg";
+  el.innerHTML = `
+    <div class="avatar ${m.character}">${c.init}</div>
+    <div class="msg-c">
+      <div class="msg-name">${c.name} <span class="role">${c.role}</span></div>
+      ${m.subject ? `<div class="msg-subject">${esc(m.subject)}</div>` : ""}
+      <div class="msg-body">${esc(m.body)}</div>
+      ${attachRow(m.attachments)}
+    </div>`;
+  return el;
+}
+
+function userMsg(m){
+  const el = document.createElement("div");
+  el.className = "msg me";
+  el.innerHTML = `
+    <div class="avatar me">م</div>
+    <div class="msg-c">
+      <div class="msg-name">أنت <span class="role">المتدرب القانوني</span></div>
+      <div class="bubble">
+        ${m.subject ? `<div class="msg-subject">${esc(m.subject)}</div>` : ""}
+        <div class="msg-body">${esc(m.body)}</div>
+      </div>
+    </div>`;
+  return el;
+}
+
+function attachRow(ids){
+  if(!ids || !ids.length) return "";
+  const chips = ids.map(id => {
+    const d = documents[id];
+    return d ? `<span class="attach-chip" onclick="openDoc('${id}')">📎 ${d.title}</span>` : "";
+  }).join("");
+  return `<div class="attach-row">${chips}</div>`;
+}
+
+function evalCard(r){
+  const el = document.createElement("div");
+  el.className = "eval-card";
+  const color = STATUS_COLOR[r.status];
+  const off = RING_C - (r.score / 100 * RING_C);
+  const comps = Object.entries(r.competencies).map(([k, v]) => `
+    <div class="comp-row">
+      <span>${COMP_LABELS[k]} <span class="w">(${Math.round((r.weights[k] || 0) * 100)}٪)</span></span>
+      <div class="comp-track"><div class="comp-fill" data-w="${v}%"></div></div>
+      <span class="comp-val">${AR_DIGITS(v)}</span>
+    </div>`).join("");
+  el.innerHTML = `
+    <div class="eval-top">
+      <div class="score-ring">
+        <svg width="74" height="74" viewBox="0 0 74 74">
+          <circle class="bg" cx="37" cy="37" r="30"></circle>
+          <circle class="val" cx="37" cy="37" r="30" stroke="${color}" data-off="${off}"></circle>
+        </svg>
+        <div class="score-num"><b>${AR_DIGITS(r.score)}</b></div>
+      </div>
+      <div class="eval-summary">
+        <span class="status-badge ${r.status}">${STATUS_AR[r.status]}</span>
+        <div class="of">الدرجة الموزونة من ١٠٠ — المهمة ${AR_DIGITS(r.mission_id)}</div>
+      </div>
+    </div>
+    <div class="comp-list">${comps}</div>
+    ${r.feedback && r.feedback.length ? `
+    <div class="eval-feedback">
+      <h4>ملاحظات المقيّم</h4>
+      <ul>${r.feedback.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+    </div>` : ""}
+    <div class="next-action">◄ ${esc(r.next_action)}</div>`;
+  return el;
+}
+
+function animateBars(){
+  requestAnimationFrame(() => {
+    document.querySelectorAll(".comp-fill").forEach(f => f.style.width = f.dataset.w);
+    document.querySelectorAll(".score-ring .val").forEach(v => v.style.strokeDashoffset = v.dataset.off);
+  });
+}
+
+/* ---------- send ---------- */
+async function send(){
+  if(sending || !currentId) return;
+  const subject = document.getElementById("subject").value.trim();
+  const bodyEl = document.getElementById("body");
+  const body = bodyEl.value.trim();
+  if(!body){ toast("اكتب نص البريد أولاً.", true); return; }
+
+  sending = true;
+  const sendBtn = document.getElementById("send");
+  sendBtn.disabled = true;
+
+  const inner = document.getElementById("thread-inner");
+  const traineeMsg = {type:"trainee", subject, body};
+  const traineeEl = userMsg(traineeMsg);
+  inner.appendChild(traineeEl);
+  bodyEl.value = "";
+  autosize(bodyEl);
+
+  const character = missions.find(m => m.id === currentId).character;
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.innerHTML = `<div class="avatar ${character}">${CHAR_META[character].init}</div>
+    <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;
+  inner.appendChild(typing);
+  scrollBottom();
+
+  try{
+    const r = await fetch(API + "/simulate", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({session_id: sessionId, mission_id: currentId, subject, body}),
+    });
+    const data = await r.json();
+    typing.remove();
+
+    if(!r.ok){
+      traineeEl.remove();
+      bodyEl.value = body;
+      autosize(bodyEl);
+      toast(data.detail || "حدث خطأ أثناء التقييم.", true);
+      return;
+    }
+
+    const replyMsg = {
+      type:"reply", character,
+      subject: data.reply.subject,
+      body: data.reply.body,
+      attachments: data.reply.attachments,
+    };
+    inner.appendChild(charMsg(replyMsg));
+    inner.appendChild(evalCard(data));
+    animateBars();
+    scrollBottom();
+
+    const items = loadThreads()[currentId] || [];
+    items.push(traineeMsg, replyMsg, {type:"eval", result:data});
+    saveThread(currentId, items);
+
+    if(data.status !== "poor"){
+      passed.add(currentId);
+      toast(data.next_mission_id
+        ? `أُنجزت المهمة — فُتحت المهمة ${AR_DIGITS(data.next_mission_id)}.`
+        : "🎓 اكتملت المحاكاة بنجاح!");
+    }else{
+      toast("النتيجة ضعيفة — أعد المحاولة على نفس المهمة.", true);
+    }
+    const rank = {poor:0, average:1, excellent:2};
+    if(!(currentId in bestStatus) || rank[data.status] > rank[bestStatus[currentId]])
+      bestStatus[currentId] = data.status;
+
+    renderSidebar();
+    renderProgress();
+  }catch(e){
+    typing.remove();
+    traineeEl.remove();
+    bodyEl.value = body;
+    autosize(bodyEl);
+    toast("تعذر الاتصال بالخادم.", true);
+  }finally{
+    sending = false;
+    sendBtn.disabled = false;
+  }
+}
+
+/* ---------- helpers ---------- */
+function autosize(el){
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 220) + "px";
+}
+function scrollBottom(){
+  const t = document.getElementById("thread");
+  requestAnimationFrame(() => t.scrollTop = t.scrollHeight);
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function openDoc(id){
+  const d = documents[id];
+  if(!d) return;
+  document.getElementById("doc-title").textContent = d.title;
+  document.getElementById("doc-content").textContent = d.content;
+  document.getElementById("doc-overlay").classList.add("open");
+}
+function closeDoc(){ document.getElementById("doc-overlay").classList.remove("open"); }
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("backdrop").classList.remove("show");
+}
+
+document.getElementById("doc-overlay").addEventListener("click", e => {
+  if(e.target.id === "doc-overlay") closeDoc();
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ closeDoc(); closeSidebar(); } });
+
+document.getElementById("menu-btn").onclick = () => {
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("backdrop").classList.add("show");
+};
+document.getElementById("backdrop").onclick = closeSidebar;
+
+let toastTimer;
+function toast(msg, isError){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "show" + (isError ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = "", 4200);
+}
+
+document.getElementById("send").onclick = send;
+const bodyInput = document.getElementById("body");
+bodyInput.addEventListener("input", () => autosize(bodyInput));
+bodyInput.addEventListener("keydown", e => {
+  if(e.key === "Enter" && (e.ctrlKey || e.metaKey)) send();
+});
+document.getElementById("start-btn").onclick = () => openMission(1);
+document.getElementById("reset").onclick = () => {
+  if(!confirm("سيبدأ هذا جلسة تدريب جديدة من الصفر. هل أنت متأكد؟")) return;
+  sessionStorage.removeItem(threadsKey());
+  sessionStorage.removeItem("als_session");
+  /* Clear anything left by the previous localStorage-based version. */
+  localStorage.removeItem(threadsKey());
+  localStorage.removeItem("als_session");
+  location.reload();
+};
+
+init();
+</script>
+</body>
+</html>

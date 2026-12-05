@@ -1,0 +1,161 @@
+{
+  "id": "sim-lease",
+  "name": "نزاع عقد إيجار تجاري",
+  "description": "قضية اختبارية من ثلاث مهام على يومين.",
+  "state": "published",
+  "builtin": false,
+  "revision": 1,
+  "created_at": "2026-08-04T09:00:00+00:00",
+  "updated_at": "2026-08-04T09:00:00+00:00",
+  "updated_by": "admin@example.com",
+  "characters": [
+    {
+      "key": "partner",
+      "name": "سعد",
+      "role": "الشريك المسؤول — مكتب الرواد",
+      "personality": [
+        "هادئ",
+        "مختصر"
+      ],
+      "signature": "سعد\nالشريك المسؤول",
+      "mailbox": "khalid@zamakhchary.com"
+    },
+    {
+      "key": "tenant",
+      "name": "منى",
+      "role": "المستأجرة (العميلة)",
+      "personality": [
+        "مستعجلة",
+        "عملية"
+      ],
+      "signature": "منى",
+      "mailbox": "abdullah@zamakhchary.com"
+    }
+  ],
+  "documents": [
+    {
+      "id": "lease_contract",
+      "title": "عقد الإيجار",
+      "content": "بنود عقد الإيجار التجاري."
+    },
+    {
+      "id": "notice",
+      "title": "إشعار الإخلاء",
+      "content": "نص إشعار الإخلاء."
+    }
+  ],
+  "missions": [
+    {
+      "id": 1,
+      "day": 1,
+      "character": "partner",
+      "title": "قضية إيجار جديدة",
+      "email": {
+        "subject": "قضية إيجار جديدة",
+        "body": "اطلع على العقد ولخّص الوقائع.",
+        "attachments": [
+          "lease_contract"
+        ]
+      },
+      "goal": "تلخيص الوقائع دون رأي قانوني.",
+      "evaluation": [
+        "تأكيد الاطلاع",
+        "تلخيص دقيق"
+      ],
+      "weights": {
+        "legal_analysis": 0.2,
+        "communication": 0.35,
+        "client_management": 0.1,
+        "professionalism": 0.35
+      },
+      "branching": {
+        "excellent": {
+          "reply_guidance": "أسلوب excellent في التلخيص.",
+          "next_action": "الخطوة التالية بعد excellent."
+        },
+        "average": {
+          "reply_guidance": "أسلوب average في التلخيص.",
+          "next_action": "الخطوة التالية بعد average."
+        },
+        "poor": {
+          "reply_guidance": "أسلوب poor في التلخيص.",
+          "next_action": "الخطوة التالية بعد poor."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "day": 1,
+      "character": "tenant",
+      "title": "ضغط العميلة",
+      "email": {
+        "subject": "متى ننتهي؟",
+        "body": "أريد جواباً اليوم.",
+        "attachments": [
+          "notice"
+        ]
+      },
+      "goal": "إدارة توقعات العميلة.",
+      "evaluation": [
+        "طمأنة دون وعد",
+        "خطة واضحة"
+      ],
+      "weights": {
+        "legal_analysis": 0.15,
+        "communication": 0.3,
+        "client_management": 0.4,
+        "professionalism": 0.15
+      },
+      "branching": {
+        "excellent": {
+          "reply_guidance": "أسلوب excellent في إدارة العميل.",
+          "next_action": "الخطوة التالية بعد excellent."
+        },
+        "average": {
+          "reply_guidance": "أسلوب average في إدارة العميل.",
+          "next_action": "الخطوة التالية بعد average."
+        },
+        "poor": {
+          "reply_guidance": "أسلوب poor في إدارة العميل.",
+          "next_action": "الخطوة التالية بعد poor."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "day": 2,
+      "character": "partner",
+      "title": "المذكرة النهائية",
+      "email": {
+        "subject": "المذكرة النهائية",
+        "body": "أرسل توصيتك النهائية.",
+        "attachments": []
+      },
+      "goal": "توصية مسببة.",
+      "evaluation": [
+        "تسبيب",
+        "وضوح التوصية"
+      ],
+      "weights": {
+        "legal_analysis": 0.5,
+        "communication": 0.2,
+        "client_management": 0.1,
+        "professionalism": 0.2
+      },
+      "branching": {
+        "excellent": {
+          "reply_guidance": "أسلوب excellent في التوصية.",
+          "next_action": "الخطوة التالية بعد excellent."
+        },
+        "average": {
+          "reply_guidance": "أسلوب average في التوصية.",
+          "next_action": "الخطوة التالية بعد average."
+        },
+        "poor": {
+          "reply_guidance": "أسلوب poor في التوصية.",
+          "next_action": "الخطوة التالية بعد poor."
+        }
+      }
+    }
+  ]
+}
